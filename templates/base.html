@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}SportSphere — Cloud Sports Event &amp; Ticketing{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body data-page="{% block page_id %}home{% endblock %}">
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="{{ url_for('page_home') }}">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
+            <circle cx="16" cy="16" r="13" stroke="currentColor" stroke-width="2.5" />
+            <path d="M4.5 16h23M16 3c4 4 4 22 0 26M16 3c-4 4-4 22 0 26" stroke="currentColor" stroke-width="2" />
+          </svg>
+        </span>
+        <span class="brand-text">Sport<span>Sphere</span></span>
+      </a>
+
+      <button class="mobile-toggle" id="mobileNavToggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="main-nav" id="mainNav">
+        <a href="{{ url_for('page_home') }}" class="nav-link {% if request.endpoint == 'page_home' %}active{% endif %}">Home</a>
+        <a href="{{ url_for('page_events') }}" class="nav-link {% if request.endpoint in ('page_events', 'page_event_detail') %}active{% endif %}">Events</a>
+        <a href="{{ url_for('page_tickets') }}" class="nav-link {% if request.endpoint == 'page_tickets' %}active{% endif %}">My Tickets</a>
+        <a href="{{ url_for('page_register_team') }}" class="nav-link {% if request.endpoint == 'page_register_team' %}active{% endif %}">Team Registration</a>
+        <a href="{{ url_for('page_admin') }}" class="nav-link {% if request.endpoint == 'page_admin' %}active{% endif %}">Organizer Console</a>
+      </nav>
+
+      <div class="nav-actions">
+        <span class="mode-pill {{ 'mode-aws' if runtime_mode == 'aws' else 'mode-local' }}" title="Active Storage &amp; SNS Runtime Mode">
+          <span class="dot"></span>
+          {{ 'AWS Live' if runtime_mode == 'aws' else 'Local Demo' }}
+        </span>
+        {% if current_user %}
+          <div class="user-chip">
+            <span class="avatar">{{ current_user.name[0]|upper }}</span>
+            <span class="user-chip-name">{{ current_user.name.split()[0] }}</span>
+            <button type="button" class="btn-link" id="logoutBtn">Sign out</button>
+          </div>
+        {% else %}
+          <a href="{{ url_for('page_login') }}" class="btn btn-sm btn-primary">Sign In</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main class="site-main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <div class="brand brand-footer">
+          <span class="brand-mark">
+            <svg viewBox="0 0 32 32" width="20" height="20" fill="none">
+              <circle cx="16" cy="16" r="13" stroke="currentColor" stroke-width="2.5" />
+              <path d="M4.5 16h23M16 3c4 4 4 22 0 26M16 3c-4 4-4 22 0 26" stroke="currentColor" stroke-width="2" />
+            </svg>
+          </span>
+          <span class="brand-text">Sport<span>Sphere</span></span>
+        </div>
+        <p class="footer-desc">
+          Cloud-native sports event management, live ticketing, and team registration platform engineered for peak match-day scale on AWS.
+        </p>
+      </div>
+      <div>
+        <h4>Platform</h4>
+        <ul>
+          <li><a href="{{ url_for('page_events') }}">Browse Events</a></li>
+          <li><a href="{{ url_for('page_tickets') }}">My E-Tickets</a></li>
+          <li><a href="{{ url_for('page_register_team') }}">Register Team</a></li>
+          <li><a href="{{ url_for('page_admin') }}">Organizer Console</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Cloud Architecture</h4>
+        <ul>
+          <li>Compute: Amazon EC2</li>
+          <li>Database: Amazon DynamoDB</li>
+          <li>Security: AWS IAM Roles</li>
+          <li>Alerts: Amazon SNS</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Runtime Status</h4>
+        <div class="footer-status">
+          <p><strong>Mode:</strong> {{ 'AWS DynamoDB + SNS' if runtime_mode == 'aws' else 'Local JSON Demo' }}</p>
+          <p><strong>Region:</strong> {{ aws_region }}</p>
+          <p><strong>Auth:</strong> IAM Role / Instance Profile Ready</p>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container">
+        <span>&copy; 2026 SportSphere. Built with Flask, Boto3 &amp; AWS.</span>
+        <span>Zero hardcoded credentials &bull; Least-privilege IAM design</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast notifications -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Global Loading Bar -->
+  <div id="loadingOverlay" class="loading-overlay hidden" role="status" aria-label="Loading">
+    <div class="spinner"></div>
+  </div>
+
+  <script>
+    window.SPORTSPHERE_USER = {{ (current_user or None) | tojson }};
+    window.SPORTSPHERE_MODE = {{ runtime_mode | tojson }};
+  </script>
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

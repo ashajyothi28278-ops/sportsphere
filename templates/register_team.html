@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Team &amp; Athlete Registration — SportSphere{% endblock %}
+{% block page_id %}register_team{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <span class="eyebrow">Competitor Portal</span>
+    <h1>Team &amp; Athlete Registration</h1>
+    <p>Submit your squad roster for open championships and track organizer approvals in real time.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container two-col-layout">
+    <div class="panel">
+      <h2>Register Squad / Competitor</h2>
+      <p class="muted mb-md">Only events with open registration appear below. Notifications are dispatched via SNS upon submission and approval.</p>
+      <form id="teamRegistrationForm" class="form-stack">
+        <div class="field">
+          <label for="regEventId">Tournament / Event</label>
+          <select id="regEventId" required>
+            <option value="">Loading open tournaments...</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="regTeamName">Team / Athlete Name</label>
+            <input type="text" id="regTeamName" placeholder="e.g. Metro Storm 3x3" required />
+          </div>
+          <div class="field">
+            <label for="regCategory">Division / Category</label>
+            <input type="text" id="regCategory" placeholder="e.g. Open Division / Relay" value="Open Division" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="regCaptain">Captain / Primary Contact</label>
+            <input type="text" id="regCaptain" placeholder="Full name" required value="{{ current_user.name if current_user else '' }}" />
+          </div>
+          <div class="field">
+            <label for="regRosterSize">Roster Size</label>
+            <input type="number" id="regRosterSize" min="1" max="30" value="4" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="regEmail">Contact Email</label>
+            <input type="email" id="regEmail" placeholder="captain@team.com" required value="{{ current_user.email if current_user else '' }}" />
+          </div>
+          <div class="field">
+            <label for="regPhone">Contact Phone</label>
+            <input type="tel" id="regPhone" placeholder="+1-555-0100" value="{{ current_user.phone if current_user else '' }}" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="regRosterNames">Roster Members (comma-separated)</label>
+          <textarea id="regRosterNames" rows="2" placeholder="Player 1, Player 2, Player 3, Player 4"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="regSeedNote">Seeding / Experience Notes (optional)</label>
+          <input type="text" id="regSeedNote" placeholder="e.g. 2025 City Cup Semifinalist" />
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg">Submit Registration</button>
+      </form>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Registration Tracker</h2>
+          <p class="muted" id="regListSubtitle">Live tournament entries</p>
+        </div>
+      </div>
+      <div id="registrationsList" class="reg-list"></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

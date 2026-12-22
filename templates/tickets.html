@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}My Tickets &amp; E-Passes — SportSphere{% endblock %}
+{% block page_id %}tickets{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <span class="eyebrow">Digital Gate Passes</span>
+    <h1>My Tickets &amp; Verification</h1>
+    <p>Access your active SportSphere e-tickets, download/print passes, or verify any booking by ticket code.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="panel lookup-panel">
+      <form id="ticketLookupForm" class="lookup-form">
+        <div class="field flex-1">
+          <label for="ticketCodeInput">Look Up Booking by Ticket Code</label>
+          <input type="text" id="ticketCodeInput" placeholder="e.g. SSP-8F4A-21C9" />
+        </div>
+        <button type="submit" class="btn btn-primary">Verify Pass</button>
+        {% if current_user %}
+          <button type="button" class="btn btn-outline" id="showMyBookingsBtn">Show My Account Tickets</button>
+        {% endif %}
+      </form>
+    </div>
+
+    {% if not current_user %}
+      <div class="info-banner" id="ticketsAuthNotice">
+        <div>
+          <strong>Viewing as Guest.</strong> Sign in to see all bookings linked to your account, or search by ticket code above.
+        </div>
+        <a href="{{ url_for('page_login', next=url_for('page_tickets')) }}" class="btn btn-sm btn-primary">Sign In</a>
+      </div>
+    {% endif %}
+
+    <div class="filter-pills" id="ticketStatusFilters">
+      <button class="pill active" data-filter="ALL" type="button">All Passes</button>
+      <button class="pill" data-filter="CONFIRMED" type="button">Confirmed</button>
+      <button class="pill" data-filter="CANCELLED" type="button">Cancelled</button>
+    </div>
+
+    <div id="ticketsContainer" class="tickets-grid"></div>
+  </div>
+</section>
+{% endblock %}

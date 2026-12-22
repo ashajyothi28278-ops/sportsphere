@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Sign In — SportSphere{% endblock %}
+{% block page_id %}login{% endblock %}
+
+{% block content %}
+<section class="section auth-section">
+  <div class="container auth-container">
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" data-auth-mode="login">Sign In</button>
+        <button type="button" class="auth-tab" data-auth-mode="register">Create Fan Account</button>
+      </div>
+
+      <form id="loginForm" class="form-stack">
+        <h1>Welcome Back</h1>
+        <p class="muted">Access your e-tickets, team registrations, or organizer dashboard.</p>
+        <div class="field">
+          <label for="loginEmail">Email Address</label>
+          <input type="email" id="loginEmail" required placeholder="you@example.com" />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" required placeholder="••••••••" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg btn-block">Sign In</button>
+
+        <div class="demo-accounts">
+          <h4>Demo Accounts (Local Testing)</h4>
+          <div class="demo-btn-grid">
+            <button type="button" class="btn btn-sm btn-outline" data-fill-email="alex.fan@sportsphere.cloud" data-fill-pass="FanPass@2026">
+              Fan: alex.fan@sportsphere.cloud
+            </button>
+            <button type="button" class="btn btn-sm btn-outline" data-fill-email="organizer@sportsphere.cloud" data-fill-pass="Organizer@2026">
+              Organizer: organizer@sportsphere.cloud
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <form id="registerForm" class="form-stack hidden">
+        <h1>Create Account</h1>
+        <p class="muted">Book tickets faster and manage tournament entries across devices.</p>
+        <div class="field">
+          <label for="regName">Full Name</label>
+          <input type="text" id="regName" required placeholder="Jordan Taylor" />
+        </div>
+        <div class="field">
+          <label for="regUserEmail">Email Address</label>
+          <input type="email" id="regUserEmail" required placeholder="you@example.com" />
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="regUserPhone">Phone</label>
+            <input type="tel" id="regUserPhone" placeholder="+1-555-0100" />
+          </div>
+          <div class="field">
+            <label for="regFavSport">Favorite Sport</label>
+            <select id="regFavSport">
+              {% for sp in allowed_sports %}
+                <option value="{{ sp }}">{{ sp }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="regUserPassword">Password (min 6 chars)</label>
+          <input type="password" id="regUserPassword" required minlength="6" placeholder="Create a password" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg btn-block">Create SportSphere Account</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

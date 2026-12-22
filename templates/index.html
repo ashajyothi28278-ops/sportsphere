@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}SportSphere — Live Sports Event Management &amp; Ticketing{% endblock %}
+{% block page_id %}home{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <img src="{{ url_for('static', filename='images/hero-stadium.jpg') }}" alt="Packed stadium under floodlights" class="hero-bg" />
+  <div class="hero-overlay"></div>
+  <div class="container hero-content">
+    <div class="hero-badge">
+      <span class="pulse-dot"></span>
+      Cloud-Powered Match-Day Ticketing
+    </div>
+    <h1>Every Stadium.<br />Every Seat. <span>Live Now.</span></h1>
+    <p class="hero-sub">
+      Book verified tickets, register teams for open tournaments, and receive instant SNS match-day alerts — built on Flask, DynamoDB, IAM, EC2 &amp; SNS.
+    </p>
+
+    <form class="hero-search" id="heroSearchForm" action="{{ url_for('page_events') }}" method="get">
+      <div class="search-field">
+        <label for="heroQuery">Search</label>
+        <input type="text" id="heroQuery" name="q" placeholder="Championship, team, venue, or city..." />
+      </div>
+      <div class="search-field">
+        <label for="heroSport">Sport</label>
+        <select id="heroSport" name="sport">
+          <option value="all">All Sports</option>
+          {% for sp in allowed_sports %}
+            <option value="{{ sp }}">{{ sp }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary btn-lg">Find Events</button>
+    </form>
+
+    <div class="hero-quick-links">
+      <a href="{{ url_for('page_events', status='LIVE') }}" class="quick-pill">Live Now</a>
+      <a href="{{ url_for('page_register_team') }}" class="quick-pill">Register a Team</a>
+      <a href="{{ url_for('page_tickets') }}" class="quick-pill">Verify E-Ticket</a>
+    </div>
+  </div>
+</section>
+
+<section class="stats-strip">
+  <div class="container stats-grid" id="homeStatsGrid">
+    <div class="stat-card">
+      <div class="stat-value" id="statEvents">—</div>
+      <div class="stat-label">Scheduled Events</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="statAvailable">—</div>
+      <div class="stat-label">Seats Available</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="statSold">—</div>
+      <div class="stat-label">Tickets Issued</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="statTeams">—</div>
+      <div class="stat-label">Teams Registered</div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Explore Disciplines</span>
+        <h2>Featured Matches &amp; Tournaments</h2>
+      </div>
+      <a href="{{ url_for('page_events') }}" class="btn btn-outline">View All Events &rarr;</a>
+    </div>
+
+    <div class="filter-pills" id="homeSportPills">
+      <button class="pill active" data-sport="all" type="button">All Sports</button>
+      {% for sp in allowed_sports %}
+        <button class="pill" data-sport="{{ sp }}" type="button">{{ sp }}</button>
+      {% endfor %}
+    </div>
+
+    <div class="events-grid" id="homeEventsGrid">
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-dark">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow eyebrow-accent">Built For Peak Match-Day Traffic</span>
+        <h2>AWS Cloud Architecture Under the Hood</h2>
+      </div>
+    </div>
+    <div class="arch-grid">
+      <div class="arch-card">
+        <div class="arch-icon">EC2</div>
+        <h3>Amazon EC2 Hosting</h3>
+        <p>Production-ready Flask &amp; Gunicorn deployment behind Nginx for resilient horizontal scaling during ticket drops.</p>
+      </div>
+      <div class="arch-card">
+        <div class="arch-icon">DDB</div>
+        <h3>Amazon DynamoDB</h3>
+        <p>On-demand NoSQL tables for Events, Bookings, Registrations, Users &amp; Notifications with sub-second lookups.</p>
+      </div>
+      <div class="arch-card">
+        <div class="arch-icon">IAM</div>
+        <h3>IAM Roles &amp; Profiles</h3>
+        <p>Zero hardcoded access keys. EC2 authenticates seamlessly using least-privilege instance profiles via Boto3.</p>
+      </div>
+      <div class="arch-card">
+        <div class="arch-icon">SNS</div>
+        <h3>Amazon SNS Alerts</h3>
+        <p>Automated confirmations for ticket bookings, team approvals, and real-time match-day gate/schedule alerts.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="cta-banner">
+      <div class="cta-copy">
+        <span class="eyebrow">Real-Time Alerts</span>
+        <h2>Never Miss a Ticket Drop or Gate Update</h2>
+        <p>Subscribe to SportSphere notifications powered by Amazon SNS (simulated locally in demo mode).</p>
+      </div>
+      <form class="subscribe-form" id="snsSubscribeForm">
+        <input type="email" id="subEmail" placeholder="you@example.com" required />
+        <select id="subSport" aria-label="Favorite sport">
+          <option value="All Sports">All Sports</option>
+          {% for sp in allowed_sports %}
+            <option value="{{ sp }}">{{ sp }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary">Subscribe</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

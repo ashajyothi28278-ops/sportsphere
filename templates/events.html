@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Events Directory — SportSphere{% endblock %}
+{% block page_id %}events{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <span class="eyebrow">Live Ticket Marketplace</span>
+    <h1>Sports Events Directory</h1>
+    <p>Filter live matches, championship finals, and open tournaments across global venues.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    {% if not_found_message %}
+      <div class="alert alert-warning">{{ not_found_message }}</div>
+    {% endif %}
+
+    <div class="toolbar-card">
+      <div class="toolbar-grid">
+        <div class="field">
+          <label for="eventsSearch">Search</label>
+          <input type="text" id="eventsSearch" placeholder="Title, league, venue, city..." />
+        </div>
+        <div class="field">
+          <label for="eventsSport">Sport</label>
+          <select id="eventsSport">
+            <option value="all">All Sports</option>
+            {% for sp in allowed_sports %}
+              <option value="{{ sp }}">{{ sp }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="eventsCity">City</label>
+          <select id="eventsCity">
+            <option value="all">All Cities</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="eventsStatus">Status</label>
+          <select id="eventsStatus">
+            <option value="ALL">All Statuses</option>
+            <option value="ON_SALE">On Sale</option>
+            <option value="LIVE">Live Now</option>
+            <option value="SOLD_OUT">Sold Out</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="eventsSort">Sort By</label>
+          <select id="eventsSort">
+            <option value="date_asc">Soonest Date</option>
+            <option value="price_asc">Lowest Price</option>
+            <option value="price_desc">Highest Price</option>
+            <option value="popular">Most Popular</option>
+          </select>
+        </div>
+      </div>
+      <div class="toolbar-footer">
+        <span id="eventsCountLabel">Loading events...</span>
+        <button type="button" class="btn btn-sm btn-ghost" id="resetFiltersBtn">Reset Filters</button>
+      </div>
+    </div>
+
+    <div class="events-grid" id="eventsDirectoryGrid">
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

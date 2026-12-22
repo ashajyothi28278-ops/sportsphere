@@ -1,0 +1,291 @@
+{% extends "base.html" %}
+{% block title %}Organizer Console — SportSphere{% endblock %}
+{% block page_id %}admin{% endblock %}
+
+{% block content %}
+<section class="page-banner banner-compact">
+  <div class="container banner-flex">
+    <div>
+      <span class="eyebrow eyebrow-accent">Event Operations &amp; Cloud Control</span>
+      <h1>Organizer Console</h1>
+      <p>Manage events, ticket tiers, team approvals, SNS match-day broadcasts &amp; AWS diagnostics.</p>
+    </div>
+    {% if current_user and current_user.role == 'organizer' %}
+      <button type="button" class="btn btn-primary" id="openCreateEventBtn">+ Create Sports Event</button>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    {% if not current_user or current_user.role != 'organizer' %}
+      <div class="panel auth-gate">
+        <h2>Organizer Access Required</h2>
+        <p>Sign in with an organizer account to create/edit events, approve teams, broadcast SNS alerts, and inspect cloud diagnostics.</p>
+        <div class="demo-creds">
+          <div><strong>Demo Organizer:</strong> <code>organizer@sportsphere.cloud</code> / <code>Organizer@2026</code></div>
+        </div>
+        <div class="btn-row">
+          <a href="{{ url_for('page_login', next=url_for('page_admin')) }}" class="btn btn-primary btn-lg">Go to Sign In</a>
+          <button type="button" class="btn btn-outline btn-lg" id="quickOrganizerLoginBtn">Quick Sign In (Demo Organizer)</button>
+        </div>
+      </div>
+    {% else %}
+      <div class="kpi-grid" id="adminKpiGrid">
+        <div class="kpi-card"><span class="kpi-label">Gross Ticket Revenue</span><strong class="kpi-value" id="kpiRevenue">$0</strong></div>
+        <div class="kpi-card"><span class="kpi-label">Tickets Sold</span><strong class="kpi-value" id="kpiTickets">0</strong></div>
+        <div class="kpi-card"><span class="kpi-label">Active Events</span><strong class="kpi-value" id="kpiEvents">0</strong></div>
+        <div class="kpi-card"><span class="kpi-label">Pending Teams</span><strong class="kpi-value" id="kpiPendingRegs">0</strong></div>
+        <div class="kpi-card"><span class="kpi-label">SNS Alerts Sent</span><strong class="kpi-value" id="kpiNotifs">0</strong></div>
+      </div>
+
+      <div class="tabs-bar" role="tablist">
+        <button class="tab-btn active" data-tab="overview" type="button">Overview</button>
+        <button class="tab-btn" data-tab="events" type="button">Events CRUD</button>
+        <button class="tab-btn" data-tab="bookings" type="button">Bookings</button>
+        <button class="tab-btn" data-tab="registrations" type="button">Team Approvals</button>
+        <button class="tab-btn" data-tab="sns" type="button">SNS Alerts &amp; Broadcast</button>
+        <button class="tab-btn" data-tab="cloud" type="button">AWS Cloud Diagnostics</button>
+      </div>
+
+      <!-- Tab: Overview -->
+      <div class="tab-pane active" id="tab-overview">
+        <div class="two-col-layout">
+          <div class="panel">
+            <h3>Revenue by Sport</h3>
+            <div id="revenueChart" class="bar-chart"></div>
+          </div>
+          <div class="panel">
+            <h3>Stadium Capacity Occupancy</h3>
+            <div id="occupancyChart" class="occupancy-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Events CRUD -->
+      <div class="tab-pane" id="tab-events">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>All Sports Events</h3>
+            <button type="button" class="btn btn-sm btn-primary" id="openCreateEventBtn2">+ New Event</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Event</th>
+                  <th>Sport</th>
+                  <th>Date &amp; Venue</th>
+                  <th>Sold / Cap</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminEventsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Bookings -->
+      <div class="tab-pane" id="tab-bookings">
+        <div class="panel">
+          <h3>Ticket Bookings Ledger</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Ticket Code</th>
+                  <th>Buyer</th>
+                  <th>Event &amp; Tier</th>
+                  <th>Seats</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="adminBookingsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Registrations -->
+      <div class="tab-pane" id="tab-registrations">
+        <div class="panel">
+          <h3>Team &amp; Athlete Registrations</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Team / Athlete</th>
+                  <th>Event</th>
+                  <th>Category</th>
+                  <th>Captain / Email</th>
+                  <th>Roster</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminRegsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: SNS Broadcast -->
+      <div class="tab-pane" id="tab-sns">
+        <div class="two-col-layout">
+          <div class="panel">
+            <h3>Broadcast Match-Day SNS Alert</h3>
+            <form id="snsBroadcastForm" class="form-stack">
+              <div class="field">
+                <label for="bcEventId">Target Event (optional)</label>
+                <select id="bcEventId">
+                  <option value="">All SportSphere Subscribers</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="bcSubject">Alert Subject</label>
+                <input type="text" id="bcSubject" placeholder="e.g. Gate Change: East Gate Now Express Entry" required />
+              </div>
+              <div class="field">
+                <label for="bcMessage">Message</label>
+                <textarea id="bcMessage" rows="4" placeholder="Enter real-time update for fans, teams, or staff..." required></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">Dispatch SNS Notification</button>
+            </form>
+          </div>
+          <div class="panel">
+            <h3>Notification Delivery Log</h3>
+            <div id="adminNotifsList" class="notif-log"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Cloud Diagnostics -->
+      <div class="tab-pane" id="tab-cloud">
+        <div class="panel">
+          <h3>AWS Integration &amp; Runtime Diagnostics</h3>
+          <div id="cloudDiagnosticsGrid" class="diag-grid"></div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Event Create/Edit Modal -->
+<div id="eventFormModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="eventModalTitle">
+  <div class="modal-backdrop" data-close-modal="eventFormModal"></div>
+  <div class="modal-content modal-lg">
+    <div class="modal-header">
+      <h3 id="eventModalTitle">Create Sports Event</h3>
+      <button type="button" class="modal-close" data-close-modal="eventFormModal" aria-label="Close">&times;</button>
+    </div>
+    <form id="adminEventForm" class="modal-body form-stack">
+      <input type="hidden" id="evId" value="" />
+      <div class="form-row">
+        <div class="field">
+          <label for="evTitle">Event Title</label>
+          <input type="text" id="evTitle" required placeholder="e.g. City Derby Cup Final" />
+        </div>
+        <div class="field">
+          <label for="evSport">Sport</label>
+          <select id="evSport" required>
+            {% for sp in allowed_sports %}
+              <option value="{{ sp }}">{{ sp }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="evLeague">League / Series</label>
+          <input type="text" id="evLeague" placeholder="e.g. Premier National Cup" />
+        </div>
+        <div class="field">
+          <label for="evStatus">Status</label>
+          <select id="evStatus">
+            <option value="ON_SALE">ON_SALE</option>
+            <option value="LIVE">LIVE</option>
+            <option value="SOLD_OUT">SOLD_OUT</option>
+            <option value="COMPLETED">COMPLETED</option>
+            <option value="CANCELLED">CANCELLED</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="evVenue">Venue / Stadium</label>
+          <input type="text" id="evVenue" required placeholder="e.g. Horizon Arena" />
+        </div>
+        <div class="field">
+          <label for="evCity">City</label>
+          <input type="text" id="evCity" required placeholder="e.g. Austin" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="evDate">Event Date</label>
+          <input type="date" id="evDate" required />
+        </div>
+        <div class="field">
+          <label for="evTime">Start Time</label>
+          <input type="time" id="evTime" value="19:00" required />
+        </div>
+      </div>
+      <div class="field">
+        <label for="evTeams">Participating Teams (comma-separated)</label>
+        <input type="text" id="evTeams" placeholder="e.g. Titans FC, Harbor United" />
+      </div>
+      <div class="field">
+        <label for="evDesc">Description</label>
+        <textarea id="evDesc" rows="2" placeholder="Event highlights, fan zone info, gate opening time..."></textarea>
+      </div>
+      <div class="checkbox-row">
+        <label><input type="checkbox" id="evFeatured" /> Featured on Homepage</label>
+        <label><input type="checkbox" id="evRegOpen" /> Open for Team Registration</label>
+      </div>
+
+      <div class="tiers-editor">
+        <div class="panel-head">
+          <h4>Ticket Tiers</h4>
+          <button type="button" class="btn btn-sm btn-outline" id="addTierRowBtn">+ Add Tier</button>
+        </div>
+        <div id="tierRowsContainer"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close-modal="eventFormModal">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="saveEventSubmitBtn">Save Event</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Post Live Update Modal -->
+<div id="updateEventModal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-backdrop" data-close-modal="updateEventModal"></div>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Post Live Match-Day Update</h3>
+      <button type="button" class="modal-close" data-close-modal="updateEventModal">&times;</button>
+    </div>
+    <form id="postUpdateForm" class="modal-body form-stack">
+      <input type="hidden" id="updEventId" />
+      <div class="field">
+        <label for="updTitle">Update Headline</label>
+        <input type="text" id="updTitle" required placeholder="e.g. Kickoff Delayed 15 Minutes" />
+      </div>
+      <div class="field">
+        <label for="updMessage">Message</label>
+        <textarea id="updMessage" rows="3" required placeholder="Details shared on event page and dispatched via SNS..."></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close-modal="updateEventModal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Publish &amp; Alert</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
