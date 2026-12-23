@@ -49,12 +49,10 @@ except ImportError:
 # ---------------------------------------------------------------------------
 # Configuration (non-secret environment variables only)
 # ---------------------------------------------------------------------------
-
 BASE_DIR = Path(__file__).resolve().parent
-INSTANCE_DIR = BASE_DIR / "instance"
+INSTANCE_DIR = Path("/tmp/instance")
 INSTANCE_DIR.mkdir(parents=True, exist_ok=True)
 LOCAL_DB_PATH = INSTANCE_DIR / "demo_data.json"
-
 logging.basicConfig(
     level=os.environ.get("LOG_LEVEL", "INFO"),
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
